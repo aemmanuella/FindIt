@@ -181,6 +181,12 @@ async function loadLostReports() {
                 remove.disabled = false;
                 return;
             }
+            if (report.photo_url) {
+                const { error: photoError } = await supabase.storage
+                    .from("item-photos")
+                    .remove([report.photo_url]);
+                if (photoError) console.warn("The report was deleted, but its private photo could not be removed:", photoError.message);
+            }
             await loadPageAgain();
         });
 
