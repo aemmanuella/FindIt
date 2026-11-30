@@ -56,6 +56,64 @@ async function loadSecurityDashboard() {
         card.appendChild(makeNode("h2", "", item.name));
         card.appendChild(makeNode("p", "muted-copy", item.description || "No description provided."));
         card.appendChild(makeNode("p", "muted-copy", "Reported location: " + item.location));
+
+        const editButton = makeNode("button", "small-action secondary-action", "Edit details");
+        editButton.type = "button";
+        const editForm = document.createElement("form");
+        editForm.className = "inline-edit-form";
+        editForm.hidden = true;
+
+        const editFields = [
+            ["Item name", "name", item.name],
+            ["Description", "description", item.description || ""],
+            ["Category", "category", ""],
+            ["Location", "location", item.location]
+        ];
+        const editInputs = {};
+        editFields.forEach(([labelText, fieldName, value]) => {
+            const label = makeNode("label", "", labelText);
+            const input = fieldName === "description" ? document.createElement("textarea") : document.createElement("input");
+            input.name = fieldName;
+            input.value = value;
+            if (fieldName === "description") input.rows = 3;
+            if (fieldName === "name" || fieldName === "location") input.required = true;
+            label.appendChild(input);
+            editForm.appendChild(label);
+            editInputs[fieldName] = input;
+        });
+        const dateLabel = makeNode("label", "", "Date found");
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.value = item.date_found || "";
+        dateLabel.appendChild(dateInput);
+        editForm.appendChild(dateLabel);
+
+        const saveDetails = makeNode("button", "small-action", "Save details");
+        saveDetails.type = "submit";
+        editForm.appendChild(saveDetails);
+        editButton.addEventListener("click", () => editForm.hidden = !editForm.hidden);
+        editForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            saveDetails.disabled = true;
+            saveDetails.textContent = "Saving...";
+            const { error: updateError } = await supabase.rpc("update_security_found_item", {
+                p_item_id: item.id,
+                p_name: editInputs.name.value.trim(),
+                p_description: editInputs.description.value.trim(),
+                p_category: editInputs.category.value.trim() || item.category || null,
+                p_location: editInputs.location.value.trim(),
+                p_date_found: dateInput.value || null
+            });
+            if (updateError) {
+                alert("Could not update item details: " + updateError.message);
+                saveDetails.disabled = false;
+                saveDetails.textContent = "Save details";
+                return;
+            }
+            await refreshDashboard();
+        });
+        card.append(editButton, editForm);
+
         if (item.owner_deleted_at) {
             card.appendChild(makeNode("p", "security-notice", "Original reporter account is unavailable. Handle this item through Security Post."));
         }
