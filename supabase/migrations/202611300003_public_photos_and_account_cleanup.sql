@@ -1,0 +1,48 @@
+-- FindIt follow-up: public photo access, safe account deletion FK and recovery audit fields
+begin;
+
+-- The original reporter may be removed while the found listing remains public.
+alter table public.items alter column user_id drop not null;
+alter table public.items drop constraint if exists items_user_id_fkey;
+alter table public.items
+    add constraint items_user_id_fkey
+    foreign key (user_id) references auth.users(id) on delete set null;
+
+-- Anonymous item views need these fields to display recovery state and explain
+-- why an item from a deleted account must be transferred to Security.
+grant select (
+    id, report_type, name, description, category, location,
+    date_found, recovery_method, photo_url, status, created_at,
+    security_received_at, recovered_at, owner_deleted_at
+) on public.items to anon;
+
+-- Support both new photo paths (<user-id>/<found>/<file>) and older found
+-- photo paths already stored in items.photo_url.
+create or replace function public.can_read_found_item_photo(object_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+    select exists (
+        select 1
+        from public.items i
+        where i.photo_url = object_name
+          and i.report_type = 'found'
+    );
+$$;
+
+revoke all on function public.can_read_found_item_photo(text) from public;
+grant execute on function public.can_read_found_item_photo(text) to anon, authenticated;
+
+drop policy if exists "Public can view found item photos" on storage.objects;
+create policy "Public can view found item photos"
+on storage.objects for select to anon
+using (
+    bucket_id = 'item-photos'
+    and public.can_read_found_item_photo(name)
+);
+
+notify pgrst, 'reload schema';
+commit;
