@@ -179,6 +179,7 @@ using (
     )
 );
 
+revoke all on public.claims from public, anon;
 revoke insert, update, delete on public.claims from authenticated;
 grant select on public.claims to authenticated;
 
