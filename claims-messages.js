@@ -114,6 +114,10 @@ async function loadClaims() {
         return;
     }
 
+    const { data: role } = await supabase.from("user_roles")
+        .select("role").eq("user_id", user.id).maybeSingle();
+    const isSecurityUser = role?.role === "security" || role?.role === "admin";
+
     const { data: claims, error } = await supabase.from("claims")
         .select("id, item_id, claimant_id, status, created_at")
         .order("created_at", { ascending: false });
@@ -127,14 +131,22 @@ async function loadClaims() {
     pageMessage.textContent = claims.length + " claim conversation(s).";
     for (const claim of claims) {
         const { data: item, error: itemError } = await supabase.from("items")
-            .select("id, name, recovery_method, location, status, report_type")
+            .select("id, name, recovery_method, location, status, report_type, user_id")
             .eq("id", claim.item_id)
             .maybeSingle();
         if (itemError) {
             console.warn("Could not load item for claim", itemError);
             continue;
         }
-        if (item) await renderClaimThread(claim, item, user);
+        if (!item) continue;
+
+        const isListingOwner = item.user_id === user.id;
+        const isClaimant = claim.claimant_id === user.id;
+        if (item.recovery_method === "security" && isListingOwner && !isClaimant && !isSecurityUser) {
+            continue;
+        }
+
+        await renderClaimThread(claim, item, user);
     }
 }
 
