@@ -173,7 +173,11 @@ async function loadItemDetails() {
         );
 
         const canViewConversation = Boolean(
-            pendingClaim && (isOwner || isClaimant || isSecurityConversation)
+            pendingClaim && (
+                isClaimant ||
+                isSecurityConversation ||
+                (isOwner && item.recovery_method !== "security")
+            )
         );
 
         let actionButton = "";
