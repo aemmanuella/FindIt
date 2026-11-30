@@ -1,0 +1,108 @@
+const supabase = window.findItSupabase;
+const list = document.getElementById("security-items-list");
+const pageMessage = document.getElementById("security-page-message");
+
+function makeNode(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+}
+
+async function loadSecurityDashboard() {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) {
+        pageMessage.textContent = "Sign in with an authorised Security Post account to continue.";
+        return;
+    }
+
+    const { data: role, error: roleError } = await supabase.from("user_roles")
+        .select("role").eq("user_id", userData.user.id).maybeSingle();
+    if (roleError) throw roleError;
+    if (!role || !["security", "admin"].includes(role.role)) {
+        pageMessage.textContent = "You do not have permission to access the Security Post dashboard.";
+        return;
+    }
+
+    const { data: items, error } = await supabase.from("items")
+        .select("id, name, description, location, date_found, recovery_method, status, security_received_at, owner_deleted_at, created_at")
+        .eq("report_type", "found")
+        .neq("status", "recovered")
+        .order("created_at", { ascending: false });
+    if (error) throw error;
+
+    const queue = items.filter(item =>
+        item.recovery_method === "security" || item.owner_deleted_at
+    );
+    pageMessage.textContent = queue.length + " item(s) requiring Security Post handling.";
+
+    if (!queue.length) {
+        pageMessage.textContent += " No items are currently waiting for Security Post.";
+        return;
+    }
+
+    for (const item of queue) {
+        const card = makeNode("article", "feature-card");
+        card.appendChild(makeNode("span", "eyebrow", item.security_received_at ? "RECEIVED AT SECURITY" : "AWAITING RECEIPT"));
+        card.appendChild(makeNode("h2", "", item.name));
+        card.appendChild(makeNode("p", "muted-copy", item.description || "No description provided."));
+        card.appendChild(makeNode("p", "muted-copy", "Reported location: " + item.location));
+        if (item.owner_deleted_at) {
+            card.appendChild(makeNode("p", "security-notice", "Original reporter account is unavailable. Handle this item through Security Post."));
+        }
+
+        if (!item.security_received_at) {
+            const receive = makeNode("button", "small-action", "Record receipt");
+            receive.type = "button";
+            receive.addEventListener("click", async () => {
+                if (!confirm("Has this item physically been handed to Security Post?")) return;
+                receive.disabled = true;
+                const { error: receiveError } = await supabase.rpc("security_receive_item", { p_item_id: item.id });
+                if (receiveError) {
+                    alert(receiveError.message);
+                    receive.disabled = false;
+                    return;
+                }
+                await refreshDashboard();
+            });
+            card.appendChild(receive);
+        } else if (item.status === "claim-requested") {
+            const { data: claim, error: claimError } = await supabase.from("claims")
+                .select("id, claimant_id, status")
+                .eq("item_id", item.id).eq("status", "pending").maybeSingle();
+            if (claimError) throw claimError;
+
+            if (claim) {
+                card.appendChild(makeNode("p", "muted-copy", "A claim is waiting. Open Claims & Messages to coordinate collection."));
+                const collect = makeNode("button", "small-action", "Mark as collected");
+                collect.type = "button";
+                collect.addEventListener("click", async () => {
+                    if (!confirm("Have you verified the claimant's identity and physically handed over the item?")) return;
+                    collect.disabled = true;
+                    const { error: collectError } = await supabase.rpc("confirm_security_collection", { p_claim_id: claim.id });
+                    if (collectError) {
+                        alert(collectError.message);
+                        collect.disabled = false;
+                        return;
+                    }
+                    await refreshDashboard();
+                });
+                card.appendChild(collect);
+            }
+        }
+
+        list.appendChild(card);
+    }
+}
+
+async function refreshDashboard() {
+    list.innerHTML = "";
+    pageMessage.textContent = "Refreshing Security Post records...";
+    await loadSecurityDashboard();
+}
+
+loadSecurityDashboard().catch(error => {
+    console.error(error);
+    pageMessage.textContent = "Could not load Security Post records. Please refresh the page.";
+});
