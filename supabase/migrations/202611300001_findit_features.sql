@@ -9,6 +9,7 @@ alter table public.claims enable row level security;
 -- Anonymous visitors may read only the public fields of found listings.
 -- Authenticated users keep their existing table-level access for owner workflows.
 revoke all on public.items from anon;
+revoke truncate, references, trigger on public.items from authenticated;
 grant select (
     id, report_type, name, description, category, location,
     date_found, recovery_method, photo_url, status, created_at,
