@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
   if (!anonKey || !serviceRoleKey) {
-    return new Response(JSON.stringify({ error: "Account deletion is not configured on the server." }), {
+    return new Response(JSON.stringify({ error: "Account deletion server keys are not configured." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
