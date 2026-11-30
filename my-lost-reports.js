@@ -1,4 +1,4 @@
-const supabase = window.findItSupabase;
+const findItClient = window.findItSupabase;
 const reportsList = document.getElementById("lost-reports-list");
 const pageMessage = document.getElementById("lost-reports-message");
 
@@ -69,7 +69,7 @@ function renderMatches(report, foundItems, container) {
 }
 
 async function loadLostReports() {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
+    const { data: userData, error: userError } = await findItClient.auth.getUser();
     if (userError) throw userError;
     if (!userData.user) {
         document.getElementById("account-danger-zone").hidden = true;
@@ -82,7 +82,7 @@ async function loadLostReports() {
 
     document.getElementById("account-danger-zone").hidden = false;
 
-    const { data: reports, error } = await supabase
+    const { data: reports, error } = await findItClient
         .from("items")
         .select("id, name, description, category, location, date_lost, photo_url, status, created_at")
         .eq("report_type", "lost")
@@ -160,7 +160,7 @@ async function loadLostReports() {
             event.preventDefault();
             save.disabled = true;
             save.textContent = "Saving...";
-            const { error: updateError } = await supabase.rpc("update_own_lost_report", {
+            const { error: updateError } = await findItClient.rpc("update_own_lost_report", {
                 p_item_id: report.id,
                 p_name: inputs.name.value.trim(),
                 p_description: inputs.description.value.trim(),
@@ -181,7 +181,7 @@ async function loadLostReports() {
         remove.addEventListener("click", async () => {
             if (!confirm("Delete this lost-item report? This cannot be undone.")) return;
             remove.disabled = true;
-            const { error: deleteError } = await supabase
+            const { error: deleteError } = await findItClient
                 .from("items").delete().eq("id", report.id).eq("report_type", "lost");
             if (deleteError) {
                 alert("Could not delete report: " + deleteError.message);
@@ -189,7 +189,7 @@ async function loadLostReports() {
                 return;
             }
             if (report.photo_url) {
-                const { error: photoError } = await supabase.storage
+                const { error: photoError } = await findItClient.storage
                     .from("item-photos")
                     .remove([report.photo_url]);
                 if (photoError) console.warn("The report was deleted, but its private photo could not be removed:", photoError.message);
@@ -221,7 +221,7 @@ deleteAccountButton.addEventListener("click", async function () {
     deleteAccountButton.textContent = "Deleting account...";
 
     try {
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const { data: sessionData, error: sessionError } = await findItClient.auth.getSession();
         if (sessionError) throw sessionError;
         if (!sessionData.session) throw new Error("Your session has expired. Please sign in again.");
 
@@ -238,7 +238,7 @@ deleteAccountButton.addEventListener("click", async function () {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Account deletion failed.");
 
-        await supabase.auth.signOut({ scope: "local" });
+        await findItClient.auth.signOut({ scope: "local" });
         alert("Your FindIt account has been permanently deleted.");
         window.location.href = "index.html";
     } catch (error) {
