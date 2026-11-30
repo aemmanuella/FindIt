@@ -2184,3 +2184,17 @@ footer {
     background: var(--primary);
     color: #fff;
 }
+
+
+@media (max-width: 650px) {
+    .nav-container nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        column-gap: 14px;
+        row-gap: 7px;
+    }
+
+    .nav-container nav a {
+        white-space: nowrap;
+    }
+}
