@@ -93,6 +93,7 @@ begin
         date_found = p_date_found
     where id = p_item_id
       and report_type = 'found'
+      and security_received_at is not null
       and status <> 'recovered';
 
     if not found then
