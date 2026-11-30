@@ -60,25 +60,6 @@ on public.items as restrictive for update to authenticated
 using (false)
 with check (false);
 
--- Require every authenticated report to belong to the signed-in user.
-drop policy if exists "Restrict item inserts to report owner" on public.items;
-create policy "Restrict item inserts to report owner"
-on public.items as restrictive for insert to authenticated
-with check (
-    user_id = auth.uid()
-    and report_type in ('lost', 'found')
-    and (
-        report_type = 'lost'
-        or recovery_method in ('finder', 'security')
-    )
-    and coalesce(status, 'available') = 'available'
-    and security_received_at is null
-    and security_received_by is null
-    and recovered_at is null
-    and recovered_by is null
-    and owner_deleted_at is null
-);
-
 -- Roles are assigned manually by an administrator; public sign-up cannot assign roles.
 create table if not exists public.user_roles (
     user_id uuid primary key references auth.users(id) on delete cascade,
@@ -116,6 +97,26 @@ alter table public.items
     add column if not exists security_received_by uuid references auth.users(id) on delete set null,
     add column if not exists recovered_by uuid references auth.users(id) on delete set null,
     add column if not exists owner_deleted_at timestamptz;
+
+-- Require every authenticated report to belong to the signed-in user.
+drop policy if exists "Restrict item inserts to report owner" on public.items;
+create policy "Restrict item inserts to report owner"
+on public.items as restrictive for insert to authenticated
+with check (
+    user_id = auth.uid()
+    and report_type in ('lost', 'found')
+    and (
+        report_type = 'lost'
+        or recovery_method in ('finder', 'security')
+    )
+    and coalesce(status, 'available') = 'available'
+    and security_received_at is null
+    and security_received_by is null
+    and recovered_at is null
+    and recovered_by is null
+    and owner_deleted_at is null
+);
+
 
 create index if not exists items_lost_owner_created_idx
 on public.items(user_id, created_at desc)
