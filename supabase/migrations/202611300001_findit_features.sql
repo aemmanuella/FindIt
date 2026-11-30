@@ -31,6 +31,8 @@ create policy "Users can delete their own lost reports"
 on public.items for delete to authenticated
 using (report_type = 'lost' and user_id = auth.uid());
 
+grant delete on public.items to authenticated;
+
 -- Roles are assigned manually by an administrator; public sign-up cannot assign roles.
 create table if not exists public.user_roles (
     user_id uuid primary key references auth.users(id) on delete cascade,
@@ -42,6 +44,8 @@ drop policy if exists "Users can view their own FindIt role" on public.user_role
 create policy "Users can view their own FindIt role"
 on public.user_roles for select to authenticated
 using (user_id = auth.uid());
+
+grant select on public.user_roles to authenticated;
 
 create or replace function public.has_findit_role(required_role text)
 returns boolean
