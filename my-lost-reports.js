@@ -72,12 +72,15 @@ async function loadLostReports() {
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError) throw userError;
     if (!userData.user) {
+        document.getElementById("account-danger-zone").hidden = true;
         pageMessage.textContent = "Please sign in to view your lost reports.";
         const link = makeElement("a", "nav-button", "Sign in");
         link.href = "auth.html";
         pageMessage.appendChild(link);
         return;
     }
+
+    document.getElementById("account-danger-zone").hidden = false;
 
     const { data: reports, error } = await supabase
         .from("items")
