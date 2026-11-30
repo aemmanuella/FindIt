@@ -172,6 +172,7 @@ document.getElementById("item-form").addEventListener("submit", async function(e
 
             uploadedPhotoPath =
                 user.id + "/" +
+                currentReportType + "/" +
                 Date.now() + "-" +
                 Math.random().toString(36).slice(2, 8) +
                 "." + fileExtension;
