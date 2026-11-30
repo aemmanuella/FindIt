@@ -2,6 +2,83 @@ const findItClient = window.findItSupabase;
 const list = document.getElementById("security-items-list");
 const pageMessage = document.getElementById("security-page-message");
 const searchInput = document.getElementById("security-search");
+const intakeSection = document.getElementById("security-intake-section");
+const intakeForm = document.getElementById("security-intake-form");
+const intakeMessage = document.getElementById("security-intake-message");
+const intakeDate = document.getElementById("security-item-date");
+
+if (intakeDate) {
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    intakeDate.value = today.toISOString().slice(0, 10);
+}
+
+intakeForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const submitButton = intakeForm.querySelector('button[type="submit"]');
+    const photo = document.getElementById("security-item-photo").files[0];
+    let uploadedPhotoPath = null;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Adding item...";
+    intakeMessage.textContent = "";
+
+    try {
+        const { data: userData, error: userError } = await findItClient.auth.getUser();
+        if (userError) throw userError;
+        if (!userData.user) throw new Error("Please sign in with the Security Post account.");
+
+        if (photo) {
+            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+            if (!allowedTypes.includes(photo.type)) {
+                throw new Error("Please upload a JPG, PNG or WebP image.");
+            }
+            if (photo.size > 5 * 1024 * 1024) {
+                throw new Error("The photo must be smaller than 5 MB.");
+            }
+
+            const extension = photo.type === "image/jpeg" ? "jpg" : photo.type.split("/")[1];
+            uploadedPhotoPath = userData.user.id + "/found/" + Date.now() + "-" +
+                Math.random().toString(36).slice(2, 8) + "." + extension;
+
+            const { error: uploadError } = await findItClient.storage
+                .from("item-photos")
+                .upload(uploadedPhotoPath, photo, { cacheControl: "3600", upsert: false });
+            if (uploadError) throw uploadError;
+        }
+
+        const { error: addError } = await findItClient.rpc("security_add_found_item", {
+            p_name: document.getElementById("security-item-name").value.trim(),
+            p_description: document.getElementById("security-item-description").value.trim(),
+            p_category: document.getElementById("security-item-category").value,
+            p_location: document.getElementById("security-item-location").value.trim(),
+            p_date_found: intakeDate.value,
+            p_photo_url: uploadedPhotoPath
+        });
+        if (addError) throw addError;
+
+        uploadedPhotoPath = null;
+        intakeForm.reset();
+        const today = new Date();
+        today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+        intakeDate.value = today.toISOString().slice(0, 10);
+        intakeMessage.textContent = "Item added and recorded as received at Security Post.";
+        await refreshDashboard();
+    } catch (error) {
+        console.error("Security intake error:", error);
+        if (uploadedPhotoPath) {
+            const { error: cleanupError } = await findItClient.storage
+                .from("item-photos")
+                .remove([uploadedPhotoPath]);
+            if (cleanupError) console.warn("Could not remove the unused item photo:", cleanupError.message);
+        }
+        intakeMessage.textContent = "Could not add item: " + error.message;
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Add item to Security Post";
+    }
+});
 
 searchInput.addEventListener("input", function () {
     const term = searchInput.value.trim().toLowerCase();
@@ -33,8 +110,10 @@ async function loadSecurityDashboard() {
         return;
     }
 
+    intakeSection.hidden = false;
+
     const { data: items, error } = await findItClient.from("items")
-        .select("id, name, description, category, location, date_found, recovery_method, status, security_received_at, owner_deleted_at, created_at")
+        .select("id, name, description, category, location, date_found, recovery_method, photo_url, status, security_received_at, owner_deleted_at, created_at")
         .eq("report_type", "found")
         .neq("status", "recovered")
         .order("created_at", { ascending: false });
