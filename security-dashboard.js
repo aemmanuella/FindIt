@@ -3,6 +3,13 @@ const list = document.getElementById("security-items-list");
 const pageMessage = document.getElementById("security-page-message");
 const searchInput = document.getElementById("security-search");
 
+searchInput.addEventListener("input", function () {
+    const term = searchInput.value.trim().toLowerCase();
+    list.querySelectorAll(".feature-card").forEach(card => {
+        card.hidden = !card.textContent.toLowerCase().includes(term);
+    });
+});
+
 function makeNode(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -169,12 +176,6 @@ async function loadSecurityDashboard() {
         list.appendChild(card);
     }
 
-    searchInput.addEventListener("input", function () {
-        const term = searchInput.value.trim().toLowerCase();
-        list.querySelectorAll(".feature-card").forEach(card => {
-            card.hidden = !card.textContent.toLowerCase().includes(term);
-        });
-    });
 }
 
 async function refreshDashboard() {
