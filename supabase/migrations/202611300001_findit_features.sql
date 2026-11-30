@@ -184,7 +184,7 @@ using (
 );
 
 revoke all on public.claims from public, anon;
-revoke insert, update, delete on public.claims from authenticated;
+revoke insert, update, delete, truncate, references, trigger on public.claims from authenticated;
 grant select on public.claims to authenticated;
 
 -- Restrict editing to the fields that belong to a user's own lost report.
