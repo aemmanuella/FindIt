@@ -156,6 +156,10 @@ begin
         raise exception 'The Security Post has not recorded receiving this item yet.';
     end if;
 
+    if v_item.owner_deleted_at is not null and v_item.security_received_at is null then
+        raise exception 'This item is being transferred to the Security Post before it can be claimed.';
+    end if;
+
     insert into public.claims (item_id, claimant_id, status)
     values (p_item_id, auth.uid(), 'pending')
     returning id into v_claim_id;
@@ -300,7 +304,7 @@ begin
         raise exception 'Recovered item not found.';
     end if;
 
-    if v_item.user_id <> auth.uid() and not public.has_findit_role('admin') then
+    if coalesce(v_item.user_id <> auth.uid(), true) and not public.has_findit_role('admin') then
         raise exception 'Only the listing owner or an administrator can reverse recovery.';
     end if;
 
@@ -328,12 +332,16 @@ begin
 end;
 $$;
 
--- Keep found-item photos publicly viewable because found listings are public.
--- Upload and delete permissions remain governed by the existing Storage RLS policies.
-update storage.buckets set public = true where id = 'item-photos';
-
--- Publicly readable object policy is not required for a public bucket.
--- Keep user-scoped upload/delete policies already configured on storage.objects.
+-- Keep the bucket private: it also stores photos attached to private lost reports.
+-- New found-item uploads use <user-id>/found/<filename>; anonymous users may
+-- read only those objects. Authenticated users retain the existing read policy.
+drop policy if exists "Public can view found item photos" on storage.objects;
+create policy "Public can view found item photos"
+on storage.objects for select to anon
+using (
+    bucket_id = 'item-photos'
+    and (storage.foldername(name))[2] = 'found'
+);
 
 revoke all on function public.update_own_lost_report(uuid, text, text, text, text, date, text) from public;
 revoke all on function public.submit_item_claim(uuid) from public;
