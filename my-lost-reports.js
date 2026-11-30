@@ -107,7 +107,7 @@ async function loadLostReports() {
         const details = makeElement("div");
         details.appendChild(makeElement("span", "eyebrow", report.category || "LOST ITEM"));
         details.appendChild(makeElement("h2", "", report.name));
-        details.appendChild(makeElement("span", "status finder", "Active report"));
+        details.appendChild(makeElement("span", "report-status", "Active report"));
         details.appendChild(makeElement("p", "muted-copy", report.description || "No description provided."));
         details.appendChild(makeElement("p", "muted-copy", "Last seen: " + report.location + (report.date_lost ? " · " + new Date(report.date_lost + "T00:00:00").toLocaleDateString("en-GB") : "")));
         heading.appendChild(details);
