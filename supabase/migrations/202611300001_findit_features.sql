@@ -5,7 +5,7 @@ begin;
 
 -- Anonymous visitors may read only the public fields of found listings.
 -- Authenticated users keep their existing table-level access for owner workflows.
-revoke select on public.items from anon;
+revoke all on public.items from anon;
 grant select (
     id, report_type, name, description, category, location,
     date_found, recovery_method, photo_url, status, created_at,
@@ -40,6 +40,7 @@ create table if not exists public.user_roles (
     created_at timestamptz not null default now()
 );
 alter table public.user_roles enable row level security;
+revoke all on public.user_roles from anon;
 drop policy if exists "Users can view their own FindIt role" on public.user_roles;
 create policy "Users can view their own FindIt role"
 on public.user_roles for select to authenticated
