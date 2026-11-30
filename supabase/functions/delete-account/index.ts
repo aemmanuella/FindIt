@@ -58,6 +58,25 @@ Deno.serve(async (req) => {
   });
 
   try {
+    // Staff accounts are shared operational accounts. They cannot delete
+    // themselves through the student account-deletion flow; an administrator
+    // must manage staff accounts from Supabase Auth.
+    const { data: accountRole, error: accountRoleError } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (accountRoleError) throw accountRoleError;
+
+    if (accountRole && ["security", "admin"].includes(accountRole.role)) {
+      return new Response(JSON.stringify({
+        error: "Security and administrator accounts are managed by an administrator and cannot delete themselves.",
+      }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { data: foundItems, error: foundError } = await admin
       .from("items")
       .select("id")
