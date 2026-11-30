@@ -54,10 +54,23 @@ grant execute on function public.can_read_found_item_photo(text) to anon, authen
 
 drop policy if exists "Public can view found item photos" on storage.objects;
 create policy "Public can view found item photos"
-on storage.objects for select to anon
+on storage.objects for select to anon, authenticated
 using (
     bucket_id = 'item-photos'
     and public.can_read_found_item_photo(name)
+);
+
+-- Administrators may review claims when helping with an exceptional recovery.
+drop policy if exists "Admins can view found item claims" on public.claims;
+create policy "Admins can view found item claims"
+on public.claims for select to authenticated
+using (
+    public.has_findit_role('admin')
+    and exists (
+        select 1 from public.items i
+        where i.id = claims.item_id
+          and i.report_type = 'found'
+    )
 );
 
 notify pgrst, 'reload schema';
