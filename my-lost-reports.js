@@ -196,6 +196,46 @@ async function loadPageAgain() {
     await loadLostReports();
 }
 
+const deleteAccountButton = document.getElementById("delete-account-button");
+deleteAccountButton.addEventListener("click", async function () {
+    const firstCheck = confirm("Permanently delete your FindIt account? This action cannot be undone.");
+    if (!firstCheck) return;
+
+    const secondCheck = confirm("Your private lost reports, claims you made and related messages will be deleted. Your found listings will remain public without your identity. Continue?");
+    if (!secondCheck) return;
+
+    deleteAccountButton.disabled = true;
+    deleteAccountButton.textContent = "Deleting account...";
+
+    try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) throw new Error("Your session has expired. Please sign in again.");
+
+        const response = await fetch(SUPABASE_URL + "/functions/v1/delete-account", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + sessionData.session.access_token,
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Account deletion failed.");
+
+        await supabase.auth.signOut();
+        alert("Your FindIt account has been permanently deleted.");
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error(error);
+        alert(error.message || "Account deletion failed. Please try again.");
+        deleteAccountButton.disabled = false;
+        deleteAccountButton.textContent = "Permanently delete my account";
+    }
+});
+
 loadLostReports().catch(error => {
     console.error(error);
     pageMessage.textContent = "Could not load your reports. Please refresh the page.";
