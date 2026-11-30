@@ -182,7 +182,7 @@ async function loadItemDetails() {
         const isOwner = Boolean(user && itemOwnerId === user.id);
         let pendingClaim = null;
 
-        if (item.status === "claim-requested") {
+        if (user && item.status === "claim-requested") {
             const { data: claim, error: claimError } = await supabase
                 .from("claims")
                 .select("id, claimant_id, status")
