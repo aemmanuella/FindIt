@@ -118,10 +118,16 @@ Deno.serve(async (req) => {
         .update({
           user_id: null,
           owner_deleted_at: new Date().toISOString(),
-          status: "available",
         })
         .in("id", foundIds);
       if (anonymizeError) throw anonymizeError;
+
+      const { error: resetClaimError } = await admin
+        .from("items")
+        .update({ status: "available" })
+        .in("id", foundIds)
+        .eq("status", "claim-requested");
+      if (resetClaimError) throw resetClaimError;
     }
 
     const { error: deleteUserError } = await admin.auth.admin.deleteUser(userId);
