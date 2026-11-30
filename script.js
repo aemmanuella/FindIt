@@ -117,6 +117,7 @@ document.getElementById("item-form").addEventListener("submit", async function(e
     // Collect the information entered by the user
     const itemName = document.getElementById("item-name").value.trim();
     const itemDescription = document.getElementById("item-description").value.trim();
+    const itemCategory = document.getElementById("item-category").value;
     const itemLocation = document.getElementById("item-location").value.trim();
     const itemDate = document.getElementById("item-date").value;
     const itemPhoto = document.getElementById("item-photo").files[0];
@@ -195,6 +196,7 @@ document.getElementById("item-form").addEventListener("submit", async function(e
             report_type: currentReportType,
             name: itemName,
             description: itemDescription,
+            category: itemCategory,
             location: itemLocation,
             date_found: currentReportType === "found" ? itemDate : null,
             date_lost: currentReportType === "lost" ? itemDate : null,
