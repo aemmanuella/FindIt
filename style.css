@@ -2365,3 +2365,68 @@ footer {
         right: 0;
     }
 }
+
+
+/* =====================================
+   COMPACT MOBILE NAVIGATION
+===================================== */
+
+.mobile-nav-toggle {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mobile-nav-toggle .menu-icon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+@media (max-width: 650px) {
+    .nav-container .mobile-nav-toggle {
+        display: inline-flex;
+    }
+
+    .nav-container .main-navigation {
+        display: none;
+        order: 3;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0;
+        padding: 10px 0 2px;
+        border-top: 1px solid var(--border);
+    }
+
+    .nav-container.nav-open .main-navigation {
+        display: flex;
+    }
+
+    .main-navigation a {
+        width: 100%;
+        padding: 10px 4px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+    }
+
+    .nav-container .nav-actions {
+        margin-left: auto;
+        gap: 10px;
+    }
+
+    .nav-container .report-nav-button {
+        display: none !important;
+    }
+
+    .account-menu summary {
+        padding: 8px 2px;
+    }
+}
