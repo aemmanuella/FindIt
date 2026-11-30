@@ -25,7 +25,7 @@ using (
         where c.id = claim_messages.claim_id
           and (
               c.claimant_id = auth.uid()
-              or i.user_id = auth.uid()
+              or (i.user_id = auth.uid() and i.recovery_method is distinct from 'security')
               or (
                   public.has_findit_role('security')
                   and i.report_type = 'found'
@@ -53,7 +53,7 @@ with check (
           and c.status = 'pending'
           and (
               c.claimant_id = auth.uid()
-              or i.user_id = auth.uid()
+              or (i.user_id = auth.uid() and i.recovery_method is distinct from 'security')
               or (
                   public.has_findit_role('security')
                   and i.report_type = 'found'
