@@ -34,6 +34,44 @@
             <h1>Security dashboard</h1>
             <p>Record items physically received at the post and confirm collection only after checking the claimant and handing over the item.</p>
         </div>
+        <section class="feature-card security-intake-card" id="security-intake-section" hidden>
+            <div>
+                <span class="eyebrow">NEW INTAKE</span>
+                <h2>Add an item to Security Post</h2>
+                <p class="muted-copy">Use this form after the item has physically been received by Security. It will be listed publicly as available for collection.</p>
+            </div>
+            <form id="security-intake-form" class="inline-edit-form">
+                <label for="security-item-name">Item name</label>
+                <input type="text" id="security-item-name" placeholder="e.g. Black leather wallet" required>
+
+                <label for="security-item-description">Description and identifying details</label>
+                <textarea id="security-item-description" rows="3" placeholder="Describe the item, including distinctive features..." required></textarea>
+
+                <label for="security-item-category">Category</label>
+                <select id="security-item-category" required>
+                    <option value="">Choose a category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Bags & accessories">Bags & accessories</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Books & stationery">Books & stationery</option>
+                    <option value="Keys & cards">Keys & cards</option>
+                    <option value="Personal items">Personal items</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="security-item-location">Where was it found?</label>
+                <input type="text" id="security-item-location" placeholder="e.g. Main library" required>
+
+                <label for="security-item-date">Date found</label>
+                <input type="date" id="security-item-date" required>
+
+                <label for="security-item-photo">Photo of item (optional)</label>
+                <input type="file" id="security-item-photo" accept="image/jpeg,image/png,image/webp">
+
+                <button type="submit" class="small-action">Add item to Security Post</button>
+                <p id="security-intake-message" class="muted-copy" role="status" aria-live="polite"></p>
+            </form>
+        </section>
         <div id="security-page-message" class="feature-message">Loading Security Post records...</div>
         <input type="search" id="security-search" class="feature-search" placeholder="Search by item name or reported location..." aria-label="Search Security Post items">
         <div id="security-items-list" class="feature-list"></div>
