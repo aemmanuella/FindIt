@@ -70,7 +70,7 @@ create table if not exists public.user_roles (
     created_at timestamptz not null default now()
 );
 alter table public.user_roles enable row level security;
-revoke all on public.user_roles from anon;
+revoke all on public.user_roles from public, anon, authenticated;
 drop policy if exists "Users can view their own FindIt role" on public.user_roles;
 create policy "Users can view their own FindIt role"
 on public.user_roles for select to authenticated
