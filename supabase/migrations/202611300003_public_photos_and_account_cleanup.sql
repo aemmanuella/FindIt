@@ -73,7 +73,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public
-as $
+as $block$
 begin
     if auth.uid() is null or not (
         public.has_findit_role('security') or public.has_findit_role('admin')
@@ -99,7 +99,7 @@ begin
         raise exception 'Active found item not found.';
     end if;
 end;
-$;
+$block$;
 
 revoke all on function public.update_security_found_item(uuid, text, text, text, text, date) from public;
 grant execute on function public.update_security_found_item(uuid, text, text, text, text, date) to authenticated;
