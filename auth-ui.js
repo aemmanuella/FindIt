@@ -2,7 +2,10 @@
 // FINDIT - AUTHENTICATION UI
 // =====================================
 
+let authNavigationRun = 0;
+
 async function updateAuthNavigation() {
+    const run = ++authNavigationRun;
     const nav = document.querySelector(".nav-container nav");
     if (!nav || !window.findItSupabase) return;
 
@@ -18,6 +21,7 @@ async function updateAuthNavigation() {
         console.error("Could not check login status:", error.message);
         return;
     }
+    if (run !== authNavigationRun) return;
 
     // Remove links from a previous auth state before adding the current set.
     nav.querySelectorAll("[data-account-nav]").forEach(link => link.remove());
@@ -53,6 +57,7 @@ async function updateAuthNavigation() {
             .eq("user_id", data.session.user.id)
             .maybeSingle();
 
+        if (run !== authNavigationRun) return;
         if (role && ["security", "admin"].includes(role.role)) {
             const securityLink = document.createElement("a");
             securityLink.textContent = "Security Dashboard";
