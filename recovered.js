@@ -27,7 +27,8 @@ async function displayRecoveredItems() {
             photo_url,
             status,
             created_at,
-            recovered_at
+            recovered_at,
+            security_received_at
         `)
         .eq("report_type", "found")
         .eq("status", "recovered")
@@ -96,6 +97,7 @@ async function displayRecoveredItems() {
             location: record.location,
             date: formattedDate,
             recoveryMethod: record.recovery_method,
+            securityReceivedAt: record.security_received_at,
             photo: photoURL,
             photoPath: record.photo_url,
             status: record.status,
