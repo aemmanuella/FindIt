@@ -1,6 +1,7 @@
 const supabase = window.findItSupabase;
 const list = document.getElementById("security-items-list");
 const pageMessage = document.getElementById("security-page-message");
+const searchInput = document.getElementById("security-search");
 
 function makeNode(tag, className, text) {
     const element = document.createElement(tag);
@@ -32,10 +33,10 @@ async function loadSecurityDashboard() {
         .order("created_at", { ascending: false });
     if (error) throw error;
 
-    const queue = items.filter(item =>
-        item.recovery_method === "security" || item.owner_deleted_at
-    );
-    pageMessage.textContent = queue.length + " item(s) requiring Security Post handling.";
+    // Include finder-held items too: Security must be able to record receipt
+    // if a student physically deposits an item that was first marked "With finder".
+    const queue = items;
+    pageMessage.textContent = queue.length + " active found item(s) in the Security Post view.";
 
     if (!queue.length) {
         pageMessage.textContent += " No items are currently waiting for Security Post.";
@@ -44,7 +45,14 @@ async function loadSecurityDashboard() {
 
     for (const item of queue) {
         const card = makeNode("article", "feature-card");
-        card.appendChild(makeNode("span", "eyebrow", item.security_received_at ? "RECEIVED AT SECURITY" : "AWAITING RECEIPT"));
+        const custodyLabel = item.security_received_at
+            ? "RECEIVED AT SECURITY"
+            : item.owner_deleted_at
+                ? "AWAITING TRANSFER TO SECURITY"
+                : item.recovery_method === "security"
+                    ? "MARKED FOR SECURITY - AWAITING RECEIPT"
+                    : "WITH FINDER - NOT RECEIVED";
+        card.appendChild(makeNode("span", "eyebrow", custodyLabel));
         card.appendChild(makeNode("h2", "", item.name));
         card.appendChild(makeNode("p", "muted-copy", item.description || "No description provided."));
         card.appendChild(makeNode("p", "muted-copy", "Reported location: " + item.location));
@@ -94,6 +102,13 @@ async function loadSecurityDashboard() {
 
         list.appendChild(card);
     }
+
+    searchInput.addEventListener("input", function () {
+        const term = searchInput.value.trim().toLowerCase();
+        list.querySelectorAll(".feature-card").forEach(card => {
+            card.hidden = !card.textContent.toLowerCase().includes(term);
+        });
+    });
 }
 
 async function refreshDashboard() {
