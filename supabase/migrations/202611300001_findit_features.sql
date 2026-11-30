@@ -71,6 +71,12 @@ with check (
         report_type = 'lost'
         or recovery_method in ('finder', 'security')
     )
+    and coalesce(status, 'available') = 'available'
+    and security_received_at is null
+    and security_received_by is null
+    and recovered_at is null
+    and recovered_by is null
+    and owner_deleted_at is null
 );
 
 -- Roles are assigned manually by an administrator; public sign-up cannot assign roles.
