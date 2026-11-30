@@ -8,8 +8,8 @@ const emptyState = document.getElementById("recovered-empty-state");
 
 async function displayRecoveredItems() {
 
-    itemsContainer.innerHTML = "<p>Loading recovered items...</p>";
     itemsContainer.hidden = false;
+    itemsContainer.innerHTML = "<p>Loading recovered items...</p>";
     emptyState.hidden = true;
 
     // Get recovered found items from Supabase
