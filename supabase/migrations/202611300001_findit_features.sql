@@ -24,6 +24,20 @@ create policy "Owners can view their lost reports"
 on public.items for select to authenticated
 using (report_type = 'lost' and user_id = auth.uid());
 
+-- Restrict all SELECT policies together so an older permissive rule cannot
+-- accidentally expose another user's private lost report.
+drop policy if exists "Restrict private lost report visibility" on public.items;
+create policy "Restrict private lost report visibility"
+on public.items as restrictive for select to anon, authenticated
+using (
+    report_type = 'found'
+    or (
+        report_type = 'lost'
+        and auth.uid() is not null
+        and user_id = auth.uid()
+    )
+);
+
 -- Remove broad row updates. Lost-report edits will go through a restricted RPC.
 drop policy if exists "Users can update their own items" on public.items;
 drop policy if exists "Users can edit their own lost reports" on public.items;
