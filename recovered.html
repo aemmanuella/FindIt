@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recovered Items - FindIt</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">FindIt<span>.</span></a>
+
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="browse.html">Browse items</a>
+                <a href="recovered.html">Recovered items</a>
+                <a href="index.html#how-it-works">How it works</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="auth.html" id="auth-link">Sign In</a>
+                <a href="index.html#report-options" class="nav-button">Report an item</a>
+            </div>
+        </div>
+    </header>
+
+
+    <main class="recovered-page">
+
+        <div class="recovered-heading">
+            <a href="browse.html" class="back-link">← Back to browse items</a>
+
+            <span class="eyebrow">SUCCESSFULLY RETURNED</span>
+
+            <h1>Recovered items</h1>
+
+            <p>
+                These items have been successfully returned to their owners.
+            </p>
+        </div>
+
+
+        <div class="items-container" id="recovered-items-container">
+            <!-- Recovered items will be added here by JavaScript -->
+        </div>
+
+
+        <div id="recovered-empty-state" hidden>
+            <h2>No recovered items yet</h2>
+
+            <p>
+                Items will appear here once their handover has been confirmed.
+            </p>
+
+            <a href="browse.html" class="nav-button">Browse found items</a>
+        </div>
+
+    </main>
+
+
+    <footer>
+        <div class="footer-container">
+            <a href="index.html" class="brand">FindIt<span>.</span></a>
+            <p>Helping campus communities find what matters.</p>
+        </div>
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth-ui.js"></script>
+    <script src="items.js"></script>
+    <script src="recovered.js"></script>
+
+</body>
+</html>

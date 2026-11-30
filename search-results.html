@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search Results - FindIt</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">FindIt<span>.</span></a>
+
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="browse.html">Browse items</a>
+                <a href="index.html#how-it-works">How it works</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="#" class="sign-in">Sign in</a>
+                <a href="index.html#report-options" class="nav-button">Report an item</a>
+            </div>
+        </div>
+    </header>
+
+
+    <main class="search-results-page">
+
+        <div class="search-results-heading">
+
+            <a href="index.html" class="back-link">← Back to home</a>
+
+            <span class="eyebrow">FINDIT SEARCH</span>
+
+            <h1 id="results-title">Search results</h1>
+
+            <p id="results-description">
+                Items matching your search.
+            </p>
+
+        </div>
+
+
+        <div class="items-container" id="search-results-container">
+            <!-- Search results will be added here by JavaScript -->
+        </div>
+
+
+        <div id="empty-results" hidden>
+            <div class="empty-results-icon">⌕</div>
+
+            <h2>No items found</h2>
+
+            <p>
+                We couldn't find any items matching your search.
+                Try another keyword.
+            </p>
+
+            <a href="index.html" class="nav-button">Back to home</a>
+        </div>
+
+    </main>
+
+
+    <footer>
+        <div class="footer-container">
+            <a href="index.html" class="brand">FindIt<span>.</span></a>
+            <p>Helping campus communities find what matters.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="items.js"></script>
+    <script src="search-results.js"></script>
+
+</body>
+</html>
