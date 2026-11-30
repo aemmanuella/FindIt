@@ -56,6 +56,12 @@ async function loadSecurityDashboard() {
         card.appendChild(makeNode("h2", "", item.name));
         card.appendChild(makeNode("p", "muted-copy", item.description || "No description provided."));
         card.appendChild(makeNode("p", "muted-copy", "Reported location: " + item.location));
+        if (item.date_found) {
+            card.appendChild(makeNode("p", "muted-copy", "Date found: " + new Date(item.date_found + "T00:00:00").toLocaleDateString("en-GB")));
+        }
+        if (item.security_received_at) {
+            card.appendChild(makeNode("p", "muted-copy", "Received at Security: " + new Date(item.security_received_at).toLocaleString("en-NG")));
+        }
 
         const editButton = makeNode("button", "small-action secondary-action", "Edit details");
         editButton.type = "button";
