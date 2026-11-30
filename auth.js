@@ -10,24 +10,54 @@ const authSubmit = document.getElementById("auth-submit");
 const authMessage = document.getElementById("auth-message");
 const authSwitchText = document.getElementById("auth-switch-text");
 const authSwitchButton = document.getElementById("auth-switch-button");
-
 const forgotPasswordLink = document.getElementById("forgot-password-link");
+const loginOptions = document.getElementById("auth-login-options");
+const loginOptionButtons = document.querySelectorAll("[data-auth-mode]");
 
 let isLogin = true;
+let loginMode = "student";
 
-// Switch between login and registration
+function updateLoginMode(mode) {
+    loginMode = mode;
+
+    loginOptionButtons.forEach(button => {
+        const isActive = button.dataset.authMode === mode;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    authMessage.textContent = "";
+    authTitle.textContent = mode === "security"
+        ? "Security Post sign in"
+        : "Welcome back";
+    authDescription.textContent = mode === "security"
+        ? "Sign in with the authorised Security Post account."
+        : "Log in to your FindIt account.";
+    authSubmit.textContent = mode === "security"
+        ? "Access Security Dashboard"
+        : "Log In";
+}
+
+loginOptionButtons.forEach(button => {
+    button.addEventListener("click", function() {
+        if (isLogin) {
+            updateLoginMode(button.dataset.authMode);
+        }
+    });
+});
+
+// Switch between login and student registration
 authSwitchButton.addEventListener("click", function() {
     isLogin = !isLogin;
-
     authMessage.textContent = "";
 
     if (isLogin) {
-        authTitle.textContent = "Welcome back";
-        authDescription.textContent = "Log in to your FindIt account.";
-        authSubmit.textContent = "Log In";
+        loginOptions.hidden = false;
+        updateLoginMode("student");
         authSwitchText.textContent = "Don't have an account?";
         authSwitchButton.textContent = "Create account";
     } else {
+        loginOptions.hidden = true;
         authTitle.textContent = "Create an account";
         authDescription.textContent = "Join your campus community on FindIt.";
         authSubmit.textContent = "Create Account";
@@ -48,28 +78,55 @@ authForm.addEventListener("submit", async function(event) {
 
     try {
         if (isLogin) {
-            const { data, error } =
-                await window.findItSupabase.auth.signInWithPassword({
-                    email: email,
-                    password: password
-                });
+            const { error } = await window.findItSupabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
 
             if (error) {
                 throw error;
             }
 
-            authMessage.textContent = "Login successful! Redirecting...";
-            window.location.href = "index.html";
+            if (loginMode === "security") {
+                const { data: userData, error: userError } =
+                    await window.findItSupabase.auth.getUser();
+
+                if (userError) {
+                    throw userError;
+                }
+
+                const { data: role, error: roleError } = await window.findItSupabase
+                    .from("user_roles")
+                    .select("role")
+                    .eq("user_id", userData.user.id)
+                    .maybeSingle();
+
+                if (roleError) {
+                    throw roleError;
+                }
+
+                if (!role || !["security", "admin"].includes(role.role)) {
+                    await window.findItSupabase.auth.signOut();
+                    authMessage.textContent =
+                        "This account is not authorised for Security Post access. Please use Student Login.";
+                    return;
+                }
+
+                authMessage.textContent = "Access granted. Opening Security Dashboard...";
+                window.location.href = "security-dashboard.html";
+            } else {
+                authMessage.textContent = "Login successful! Redirecting...";
+                window.location.href = "index.html";
+            }
 
         } else {
-            const { data, error } =
-                await window.findItSupabase.auth.signUp({
-                    email: email,
-                    password: password,
-                    options: {
-                        emailRedirectTo: window.location.origin + "/index.html"
-                    }
-                });
+            const { data, error } = await window.findItSupabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    emailRedirectTo: window.location.origin + "/index.html"
+                }
+            });
 
             if (error) {
                 throw error;
@@ -87,9 +144,9 @@ authForm.addEventListener("submit", async function(event) {
 
     } catch (error) {
         authMessage.textContent = error.message;
+    } finally {
+        authSubmit.disabled = false;
     }
-
-    authSubmit.disabled = false;
 });
 
 // Send a password reset email
