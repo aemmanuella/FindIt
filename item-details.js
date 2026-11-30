@@ -95,7 +95,7 @@ async function loadItemDetails() {
 
         const { data: item, error: itemError } = await supabase
             .from("items")
-            .select("id, report_type, name, description, category, location, date_found, recovery_method, photo_url, status, created_at, security_received_at, recovered_at")
+            .select("id, report_type, name, description, category, location, date_found, recovery_method, photo_url, status, created_at, security_received_at, recovered_at, owner_deleted_at")
             .eq("id", selectedItem.id)
             .single();
 
@@ -106,6 +106,7 @@ async function loadItemDetails() {
 
         const user = userData.user;
         let isSecurity = false;
+        let isAdmin = false;
         let itemOwnerId = null;
 
         if (user) {
@@ -127,6 +128,7 @@ async function loadItemDetails() {
                 .maybeSingle();
 
             isSecurity = role?.role === "security" || role?.role === "admin";
+            isAdmin = role?.role === "admin";
         }
 
         let photoURL = "";
@@ -177,7 +179,9 @@ async function loadItemDetails() {
         let actionButton = "";
 
         if (item.status === "recovered") {
-            actionButton = '<button class="claim-button" disabled>Item recovered</button>';
+            actionButton = isOwner || isAdmin
+                ? '<p>If this item was marked recovered by mistake, you can restore its listing.</p><button id="reverse-recovery-button" class="claim-button">Reverse recovery</button>'
+                : '<button class="claim-button" disabled>Item recovered</button>';
         } else if (!user) {
             actionButton = '<a class="claim-button" href="auth.html">Sign in to claim this item</a>';
         } else if (isSecurity && item.recovery_method === "security" && pendingClaim) {
@@ -305,6 +309,27 @@ async function loadItemDetails() {
                 sendButton.disabled = false;
                 sendButton.textContent = "Send message";
                 await loadClaimMessages(supabase, pendingClaim, user);
+            });
+        }
+
+        const reverseRecoveryButton = document.getElementById("reverse-recovery-button");
+
+        if (reverseRecoveryButton) {
+            reverseRecoveryButton.addEventListener("click", async function () {
+                if (!confirm("Reverse this recovery? The item will return to active listings and its last claim will be reopened.")) return;
+                reverseRecoveryButton.disabled = true;
+                reverseRecoveryButton.textContent = "Reversing...";
+                const { error } = await supabase.rpc("reverse_item_recovery", {
+                    p_item_id: item.id
+                });
+                if (error) {
+                    alert(error.message);
+                    reverseRecoveryButton.disabled = false;
+                    reverseRecoveryButton.textContent = "Reverse recovery";
+                    return;
+                }
+                alert("Recovery reversed. The item is active again.");
+                await loadItemDetails();
             });
         }
 
