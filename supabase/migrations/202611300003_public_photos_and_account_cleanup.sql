@@ -60,6 +60,50 @@ using (
     and public.can_read_found_item_photo(name)
 );
 
+-- Security personnel may correct factual details after physically receiving an item.
+create or replace function public.update_security_found_item(
+    p_item_id uuid,
+    p_name text,
+    p_description text,
+    p_category text,
+    p_location text,
+    p_date_found date
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+    if auth.uid() is null or not (
+        public.has_findit_role('security') or public.has_findit_role('admin')
+    ) then
+        raise exception 'Only authorised Security Post personnel can update these details.';
+    end if;
+
+    if nullif(trim(p_name), '') is null or nullif(trim(p_location), '') is null then
+        raise exception 'Item name and location are required.';
+    end if;
+
+    update public.items
+    set name = trim(p_name),
+        description = nullif(trim(coalesce(p_description, '')), ''),
+        category = nullif(trim(coalesce(p_category, '')), ''),
+        location = trim(p_location),
+        date_found = p_date_found
+    where id = p_item_id
+      and report_type = 'found'
+      and status <> 'recovered';
+
+    if not found then
+        raise exception 'Active found item not found.';
+    end if;
+end;
+$;
+
+revoke all on function public.update_security_found_item(uuid, text, text, text, text, date) from public;
+grant execute on function public.update_security_found_item(uuid, text, text, text, text, date) to authenticated;
+
 -- Administrators may review claims when helping with an exceptional recovery.
 drop policy if exists "Admins can view found item claims" on public.claims;
 create policy "Admins can view found item claims"
