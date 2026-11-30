@@ -3,6 +3,15 @@
 
 begin;
 
+-- Anonymous visitors may read only the public fields of found listings.
+-- Authenticated users keep their existing table-level access for owner workflows.
+revoke select on public.items from anon;
+grant select (
+    id, report_type, name, description, category, location,
+    date_found, recovery_method, photo_url, status, created_at,
+    security_received_at, recovered_at
+) on public.items to anon;
+
 -- Keep found listings public while lost reports remain private to their owners.
 drop policy if exists "Authenticated users can view items" on public.items;
 drop policy if exists "Public can view found items" on public.items;
