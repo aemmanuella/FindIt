@@ -186,17 +186,21 @@ async function loadItemDetails() {
             actionButton = isOwner || isAdmin
                 ? '<p>If this item was marked recovered by mistake, you can restore its listing.</p><button id="reverse-recovery-button" class="claim-button">Reverse recovery</button>'
                 : '<button class="claim-button" disabled>Item recovered</button>';
+        } else if (isSecurity && item.report_type === "found" && !item.security_received_at) {
+            actionButton = `
+                <p>Use this only after the item has physically been handed to Security Post.</p>
+                <button id="security-receive-button" class="claim-button">Record receipt at Security</button>
+            `;
+        } else if (item.owner_deleted_at && !item.security_received_at) {
+            actionButton = '<button class="claim-button" disabled>Awaiting transfer to Security</button>';
+        } else if (item.recovery_method === "security" && !item.security_received_at) {
+            actionButton = '<button class="claim-button" disabled>Awaiting Security Post receipt</button>';
         } else if (!user) {
             actionButton = '<a class="claim-button" href="auth.html">Sign in to claim this item</a>';
         } else if (isSecurity && item.recovery_method === "security" && pendingClaim) {
             actionButton = `
                 <p>Confirm collection only after checking the claimant's identity and handing over the item in person.</p>
                 <button id="security-collection-button" class="claim-button">Mark as collected</button>
-            `;
-        } else if (isSecurity && item.report_type === "found" && !item.security_received_at) {
-            actionButton = `
-                <p>Use this only after the item has physically been handed to Security Post.</p>
-                <button id="security-receive-button" class="claim-button">Record receipt at Security</button>
             `;
         } else if (isOwner && pendingClaim && item.recovery_method === "finder") {
             actionButton = `
@@ -210,12 +214,10 @@ async function loadItemDetails() {
                 <button class="claim-button" disabled>Claim requested</button>
                 <p>Use the message thread below to arrange collection. The item is not marked recovered until handover is confirmed.</p>
             `;
-        } else if (item.owner_deleted_at && !item.security_received_at) {
-            actionButton = '<button class="claim-button" disabled>Awaiting transfer to Security</button>';
+        } else if (isSecurity) {
+            actionButton = '<button class="claim-button" disabled>Security Post account</button>';
         } else if (item.status !== "available") {
             actionButton = '<button class="claim-button" disabled>Currently unavailable</button>';
-        } else if (item.recovery_method === "security" && !item.security_received_at) {
-            actionButton = '<button class="claim-button" disabled>Awaiting Security Post receipt</button>';
         } else {
             actionButton = `
                 <label class="claim-initial-label" for="claim-initial-message">Message to the person holding this item (optional)</label>
