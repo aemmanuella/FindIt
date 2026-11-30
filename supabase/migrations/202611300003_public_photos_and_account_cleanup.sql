@@ -3,7 +3,7 @@ begin;
 
 -- The original reporter may be removed while the found listing remains public.
 alter table public.items alter column user_id drop not null;
-do $
+do $block$
 declare
     existing_constraint text;
 begin
@@ -18,7 +18,7 @@ begin
         execute format('alter table public.items drop constraint %I', existing_constraint);
     end loop;
 end;
-$;
+$block$;
 
 alter table public.items
     add constraint items_user_id_fkey
