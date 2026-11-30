@@ -2091,3 +2091,39 @@ footer {
     .feature-actions button { flex: 1; }
     .suggested-match { align-items: flex-start; }
 }
+
+
+.feature-search {
+    width: 100%;
+    max-width: 520px;
+    margin: 8px 0 22px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 13px;
+}
+
+.feature-search:focus {
+    outline: 2px solid var(--soft-green);
+    border-color: var(--secondary);
+}
+
+#item-form select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 13px;
+}
+
+#item-form select:focus {
+    outline: 2px solid var(--soft-green);
+    border-color: var(--secondary);
+}
