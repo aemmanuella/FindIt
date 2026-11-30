@@ -20,6 +20,7 @@ window.getFindItFoundItems = async function() {
             recovery_method,
             photo_url,
             status,
+            security_received_at,
             created_at
         `)
         .eq("report_type", "found")
@@ -72,6 +73,7 @@ window.getFindItFoundItems = async function() {
             location: record.location,
             date: formattedDate,
             recoveryMethod: record.recovery_method,
+            securityReceivedAt: record.security_received_at,
             photo: photo,
             photoPath: record.photo_url,
             status: record.status,
@@ -126,9 +128,12 @@ window.createFindItCard = function(item) {
     // Recovery status
     const status = document.createElement("span");
 
-    if (item.recoveryMethod === "security") {
+    if (item.recoveryMethod === "security" && item.securityReceivedAt) {
         status.className = "status security";
         status.textContent = "At security";
+    } else if (item.recoveryMethod === "security") {
+        status.className = "status security";
+        status.textContent = "Awaiting security receipt";
     } else {
         status.className = "status finder";
         status.textContent = "With finder";
