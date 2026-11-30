@@ -37,7 +37,9 @@ Deno.serve(async (req) => {
     });
   }
 
-  const accessToken = authorization.replace(/^Bearer\\s+/i, "");
+  const accessToken = authorization.toLowerCase().startsWith("bearer ")
+    ? authorization.slice(7).trim()
+    : authorization.trim();
   const userClient = createClient(supabaseUrl, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
