@@ -60,6 +60,20 @@ using (
     and public.can_read_found_item_photo(name)
 );
 
+-- Apply a restrictive read rule as well, so any older broad Storage policy
+-- cannot expose private lost-report photos to anonymous visitors.
+drop policy if exists "Restrict item photo reads" on storage.objects;
+create policy "Restrict item photo reads"
+on storage.objects as restrictive for select to anon, authenticated
+using (
+    bucket_id <> 'item-photos'
+    or public.can_read_found_item_photo(name)
+    or (
+        auth.uid() is not null
+        and (storage.foldername(name))[1] = auth.uid()::text
+    )
+);
+
 -- Security personnel may correct factual details after physically receiving an item.
 create or replace function public.update_security_found_item(
     p_item_id uuid,
