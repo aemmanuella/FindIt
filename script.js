@@ -22,12 +22,15 @@ const locationInput = document.getElementById("item-location");
 const dateLabel = document.getElementById("date-label");
 const dateInput = document.getElementById("item-date");
 const recoveryMethodGroup = document.getElementById("recovery-method-group");
+const recoveryMethodInput = document.getElementById("recovery-method");
 
 
 // Open the popup
 function openForm(type) {
 
     currentReportType = type;
+    recoveryMethodInput.value = "";
+    recoveryMethodInput.required = type === "found";
 
     reportForm.hidden = false;
     document.body.classList.add("modal-open");
