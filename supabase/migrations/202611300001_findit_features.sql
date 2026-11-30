@@ -78,6 +78,11 @@ create index if not exists items_security_queue_idx
 on public.items(status, security_received_at)
 where report_type = 'found' and recovery_method = 'security';
 
+-- Older found reports without a selected custody method are treated as finder-held.
+update public.items
+set recovery_method = 'finder'
+where report_type = 'found' and recovery_method is null;
+
 -- Security personnel may see pending claims for items physically in Security custody.
 drop policy if exists "Security can view security item claims" on public.claims;
 create policy "Security can view security item claims"
@@ -163,6 +168,10 @@ begin
 
     if v_item.status <> 'available' then
         raise exception 'This item is no longer available to claim.';
+    end if;
+
+    if v_item.recovery_method is null or v_item.recovery_method not in ('finder', 'security') then
+        raise exception 'The item recovery location has not been confirmed.';
     end if;
 
     if v_item.recovery_method = 'security' and v_item.security_received_at is null then
