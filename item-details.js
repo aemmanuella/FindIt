@@ -95,7 +95,7 @@ async function loadItemDetails() {
 
         const { data: item, error: itemError } = await supabase
             .from("items")
-            .select("*")
+            .select("id, report_type, name, description, category, location, date_found, recovery_method, photo_url, status, created_at, security_received_at, recovered_at")
             .eq("id", selectedItem.id)
             .single();
 
@@ -106,6 +106,18 @@ async function loadItemDetails() {
 
         const user = userData.user;
         let isSecurity = false;
+        let itemOwnerId = null;
+
+        if (user) {
+            const { data: ownerData, error: ownerError } = await supabase
+                .from("items")
+                .select("user_id")
+                .eq("id", item.id)
+                .single();
+
+            if (ownerError) throw ownerError;
+            itemOwnerId = ownerData.user_id;
+        }
 
         if (user) {
             const { data: role } = await supabase
@@ -131,7 +143,7 @@ async function loadItemDetails() {
             }
         }
 
-        const isOwner = Boolean(user && item.user_id === user.id);
+        const isOwner = Boolean(user && itemOwnerId === user.id);
         let pendingClaim = null;
 
         if (item.status === "claim-requested") {
