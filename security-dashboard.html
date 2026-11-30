@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Dashboard - FindIt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">FindIt<span>.</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="browse.html">Browse items</a>
+                <a href="recovered.html">Recovered items</a>
+                <a href="claims-messages.html">Claims & messages</a>
+                <a href="auth.html" id="auth-link">Sign In</a>
+            </nav>
+        </div>
+    </header>
+    <main class="feature-page">
+        <div class="feature-heading">
+            <span class="eyebrow">SECURITY POST</span>
+            <h1>Security dashboard</h1>
+            <p>Record items physically received at the post and confirm collection only after checking the claimant and handing over the item.</p>
+        </div>
+        <div id="security-page-message" class="feature-message">Loading Security Post records...</div>
+        <div id="security-items-list" class="feature-list"></div>
+    </main>
+    <footer><div class="footer-container"><a href="index.html" class="brand">FindIt<span>.</span></a><p>Helping campus communities find what matters.</p></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth-ui.js"></script>
+    <script src="security-dashboard.js"></script>
+</body>
+</html>
