@@ -1,4 +1,4 @@
-const supabase = window.findItSupabase;
+const findItClient = window.findItSupabase;
 const claimsList = document.getElementById("claims-list");
 const pageMessage = document.getElementById("claims-page-message");
 
@@ -47,7 +47,7 @@ async function renderClaimThread(claim, item, currentUser) {
     card.appendChild(thread);
 
     async function refreshMessages() {
-        const { data, error } = await supabase.from("claim_messages")
+        const { data, error } = await findItClient.from("claim_messages")
             .select("id, sender_id, message, created_at")
             .eq("claim_id", claim.id)
             .order("created_at", { ascending: true });
@@ -78,7 +78,7 @@ async function renderClaimThread(claim, item, currentUser) {
         if (!message || claim.status !== "pending") return;
         send.disabled = true;
         send.textContent = "Sending...";
-        const { error } = await supabase.from("claim_messages").insert({
+        const { error } = await findItClient.from("claim_messages").insert({
             claim_id: claim.id,
             sender_id: currentUser.id,
             message
@@ -102,7 +102,7 @@ async function renderClaimThread(claim, item, currentUser) {
 }
 
 async function loadClaims() {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
+    const { data: userData, error: userError } = await findItClient.auth.getUser();
     if (userError) throw userError;
     const user = userData.user;
     if (!user) {
@@ -113,11 +113,11 @@ async function loadClaims() {
         return;
     }
 
-    const { data: role } = await supabase.from("user_roles")
+    const { data: role } = await findItClient.from("user_roles")
         .select("role").eq("user_id", user.id).maybeSingle();
     const isSecurityUser = role?.role === "security" || role?.role === "admin";
 
-    const { data: claims, error } = await supabase.from("claims")
+    const { data: claims, error } = await findItClient.from("claims")
         .select("id, item_id, claimant_id, status, created_at")
         .order("created_at", { ascending: false });
     if (error) throw error;
@@ -129,7 +129,7 @@ async function loadClaims() {
 
     let displayedClaims = 0;
     for (const claim of claims) {
-        const { data: item, error: itemError } = await supabase.from("items")
+        const { data: item, error: itemError } = await findItClient.from("items")
             .select("id, name, recovery_method, location, status, report_type, user_id")
             .eq("id", claim.item_id)
             .maybeSingle();
