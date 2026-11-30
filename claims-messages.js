@@ -18,10 +18,9 @@ async function renderClaimThread(claim, item, currentUser) {
     info.appendChild(node("p", "muted-copy", (item?.recovery_method === "security" ? "Handled by Security Post" : "Handled by finder") + " · " + (claim.status === "completed" ? "Handover completed" : "Handover pending")));
     heading.appendChild(info);
     const view = node("a", "small-action", "View item");
-    view.href = "browse.html";
+    view.href = "item-details.html";
     view.addEventListener("click", () => {
         sessionStorage.setItem("selectedItem", JSON.stringify(item));
-        view.href = "item-details.html";
     });
     heading.appendChild(view);
     card.appendChild(heading);
