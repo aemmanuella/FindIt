@@ -128,7 +128,7 @@ async function loadClaims() {
         return;
     }
 
-    pageMessage.textContent = claims.length + " claim conversation(s).";
+    let displayedClaims = 0;
     for (const claim of claims) {
         const { data: item, error: itemError } = await supabase.from("items")
             .select("id, name, recovery_method, location, status, report_type, user_id")
@@ -147,7 +147,12 @@ async function loadClaims() {
         }
 
         await renderClaimThread(claim, item, user);
+        displayedClaims += 1;
     }
+
+    pageMessage.textContent = displayedClaims
+        ? displayedClaims + " claim conversation(s)."
+        : "There are no claim conversations available to this account.";
 }
 
 loadClaims().catch(error => {
