@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,6 +20,17 @@
             <p id="auth-description">
                 Log in to your FindIt account.
             </p>
+
+            <div class="auth-login-options" id="auth-login-options" aria-label="Choose login type">
+                <button type="button" class="auth-option active" data-auth-mode="student" aria-pressed="true">
+                    <span class="auth-option-title">Student Login</span>
+                    <span class="auth-option-description">For students using FindIt</span>
+                </button>
+                <button type="button" class="auth-option" data-auth-mode="security" aria-pressed="false">
+                    <span class="auth-option-title">Security Post Login</span>
+                    <span class="auth-option-description">For authorised security personnel</span>
+                </button>
+            </div>
 
             <form id="auth-form">
 
