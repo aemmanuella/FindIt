@@ -70,5 +70,6 @@ async function updateAuthNavigation() {
 updateAuthNavigation();
 
 window.findItSupabase.auth.onAuthStateChange(function() {
-    updateAuthNavigation();
+    // Defer follow-up Supabase calls until after the auth callback finishes.
+    setTimeout(updateAuthNavigation, 0);
 });
