@@ -3,7 +3,23 @@ begin;
 
 -- The original reporter may be removed while the found listing remains public.
 alter table public.items alter column user_id drop not null;
-alter table public.items drop constraint if exists items_user_id_fkey;
+do $
+declare
+    existing_constraint text;
+begin
+    for existing_constraint in
+        select conname
+        from pg_constraint
+        where conrelid = 'public.items'::regclass
+          and confrelid = 'auth.users'::regclass
+          and contype = 'f'
+          and pg_get_constraintdef(oid) like 'FOREIGN KEY (user_id)%'
+    loop
+        execute format('alter table public.items drop constraint %I', existing_constraint);
+    end loop;
+end;
+$;
+
 alter table public.items
     add constraint items_user_id_fkey
     foreign key (user_id) references auth.users(id) on delete set null;
