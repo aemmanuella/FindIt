@@ -37,11 +37,11 @@ Deno.serve(async (req) => {
     });
   }
 
+  const accessToken = authorization.replace(/^Bearer\\s+/i, "");
   const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: userData, error: userError } = await userClient.auth.getUser();
+  const { data: userData, error: userError } = await userClient.auth.getUser(accessToken);
 
   if (userError || !userData.user) {
     return new Response(JSON.stringify({ error: "Your session is invalid. Please sign in again." }), {
