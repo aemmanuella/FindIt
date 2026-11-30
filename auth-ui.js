@@ -15,7 +15,9 @@ async function updateAuthNavigation() {
     const { data, error } = await window.findItSupabase.auth.getSession();
     if (error) {
         console.error("Could not check login status:", error.message);
+        if (run !== authNavigationRun) return;
         accountNav.innerHTML = '<a class="sign-in" href="auth.html">Sign In</a>';
+        if (reportButton) reportButton.hidden = false;
         return;
     }
     if (run !== authNavigationRun) return;
@@ -51,7 +53,10 @@ async function updateAuthNavigation() {
     dropdown.className = "account-dropdown";
 
     const links = [];
-    if (!isStaff) links.push(["My Lost Reports", "my-lost-reports.html"]);
+    if (!isStaff) {
+        links.push(["My Lost Reports", "my-lost-reports.html"]);
+        links.push(["Delete Account", "my-lost-reports.html#account-danger-zone"]);
+    }
     links.push(["Claims & Messages", "claims-messages.html"]);
     if (isStaff) links.push(["Security Dashboard", "security-dashboard.html"]);
 
@@ -80,8 +85,39 @@ async function updateAuthNavigation() {
     accountNav.appendChild(menu);
 }
 
+function setupMobileNavigation() {
+    const toggle = document.querySelector(".mobile-nav-toggle");
+    const container = document.querySelector(".nav-container");
+    const navigation = document.getElementById("main-navigation");
+
+    if (!toggle || !container || !navigation) return;
+
+    toggle.addEventListener("click", function() {
+        const isOpen = container.classList.toggle("nav-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        const label = toggle.querySelector(".menu-label");
+        const icon = toggle.querySelector(".menu-icon");
+        if (label) label.textContent = isOpen ? "Close" : "Menu";
+        if (icon) icon.textContent = isOpen ? "×" : "☰";
+    });
+
+    navigation.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", function() {
+            container.classList.remove("nav-open");
+            toggle.setAttribute("aria-expanded", "false");
+            const label = toggle.querySelector(".menu-label");
+            const icon = toggle.querySelector(".menu-icon");
+            if (label) label.textContent = "Menu";
+            if (icon) icon.textContent = "☰";
+        });
+    });
+}
+
+setupMobileNavigation();
 updateAuthNavigation();
 
-window.findItSupabase.auth.onAuthStateChange(function() {
-    setTimeout(updateAuthNavigation, 0);
-});
+if (window.findItSupabase && window.findItSupabase.auth) {
+    window.findItSupabase.auth.onAuthStateChange(function() {
+        setTimeout(updateAuthNavigation, 0);
+    });
+}
