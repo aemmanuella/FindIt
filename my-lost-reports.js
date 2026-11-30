@@ -81,7 +81,7 @@ async function loadLostReports() {
 
     const { data: reports, error } = await supabase
         .from("items")
-        .select("id, name, description, category, location, date_lost, photo_url, created_at")
+        .select("id, name, description, category, location, date_lost, photo_url, status, created_at")
         .eq("report_type", "lost")
         .eq("user_id", userData.user.id)
         .order("created_at", { ascending: false });
@@ -104,6 +104,7 @@ async function loadLostReports() {
         const details = makeElement("div");
         details.appendChild(makeElement("span", "eyebrow", report.category || "LOST ITEM"));
         details.appendChild(makeElement("h2", "", report.name));
+        details.appendChild(makeElement("span", "status finder", "Active report"));
         details.appendChild(makeElement("p", "muted-copy", report.description || "No description provided."));
         details.appendChild(makeElement("p", "muted-copy", "Last seen: " + report.location + (report.date_lost ? " · " + new Date(report.date_lost + "T00:00:00").toLocaleDateString("en-GB") : "")));
         heading.appendChild(details);
