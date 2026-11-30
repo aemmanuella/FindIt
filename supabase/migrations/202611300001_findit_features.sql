@@ -9,7 +9,7 @@ revoke select on public.items from anon;
 grant select (
     id, report_type, name, description, category, location,
     date_found, recovery_method, photo_url, status, created_at,
-    security_received_at, recovered_at
+    recovered_at
 ) on public.items to anon;
 
 -- Keep found listings public while lost reports remain private to their owners.
