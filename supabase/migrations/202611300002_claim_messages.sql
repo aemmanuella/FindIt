@@ -13,6 +13,7 @@ create index if not exists claim_messages_thread_idx
 on public.claim_messages(claim_id, created_at);
 
 alter table public.claim_messages enable row level security;
+revoke all on public.claims from anon;
 
 drop policy if exists "Claim participants and security can read messages" on public.claim_messages;
 create policy "Claim participants and security can read messages"
