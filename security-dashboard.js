@@ -118,7 +118,9 @@ async function loadSecurityDashboard() {
             }
             await refreshDashboard();
         });
-        card.append(editButton, editForm);
+        if (item.security_received_at) {
+            card.append(editButton, editForm);
+        }
 
         if (item.owner_deleted_at) {
             card.appendChild(makeNode("p", "security-notice", "Original reporter account is unavailable. Handle this item through Security Post."));
