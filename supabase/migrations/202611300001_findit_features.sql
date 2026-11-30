@@ -3,6 +3,9 @@
 
 begin;
 
+alter table public.items enable row level security;
+alter table public.claims enable row level security;
+
 -- Anonymous visitors may read only the public fields of found listings.
 -- Authenticated users keep their existing table-level access for owner workflows.
 revoke all on public.items from anon;
