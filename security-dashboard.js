@@ -176,6 +176,7 @@ async function loadSecurityDashboard() {
         list.appendChild(card);
     }
 
+    searchInput.dispatchEvent(new Event("input"));
 }
 
 async function refreshDashboard() {
