@@ -41,9 +41,63 @@ using (
     )
 );
 
+drop policy if exists "Restrict claim message visibility" on public.claim_messages;
+create policy "Restrict claim message visibility"
+on public.claim_messages as restrictive for select to authenticated
+using (
+    exists (
+        select 1
+        from public.claims c
+        join public.items i on i.id = c.item_id
+        where c.id = claim_messages.claim_id
+          and (
+              c.claimant_id = auth.uid()
+              or (i.user_id = auth.uid() and i.recovery_method is distinct from 'security')
+              or (
+                  public.has_findit_role('security')
+                  and i.report_type = 'found'
+                  and i.recovery_method = 'security'
+                  and i.security_received_at is not null
+              )
+              or (
+                  public.has_findit_role('admin')
+                  and i.report_type = 'found'
+              )
+          )
+    )
+);
+
 drop policy if exists "Claim participants and security can send messages" on public.claim_messages;
 create policy "Claim participants and security can send messages"
 on public.claim_messages for insert to authenticated
+with check (
+    sender_id = auth.uid()
+    and exists (
+        select 1
+        from public.claims c
+        join public.items i on i.id = c.item_id
+        where c.id = claim_messages.claim_id
+          and c.status = 'pending'
+          and (
+              c.claimant_id = auth.uid()
+              or (i.user_id = auth.uid() and i.recovery_method is distinct from 'security')
+              or (
+                  public.has_findit_role('security')
+                  and i.report_type = 'found'
+                  and i.recovery_method = 'security'
+                  and i.security_received_at is not null
+              )
+              or (
+                  public.has_findit_role('admin')
+                  and i.report_type = 'found'
+              )
+          )
+    )
+);
+
+drop policy if exists "Restrict claim message inserts" on public.claim_messages;
+create policy "Restrict claim message inserts"
+on public.claim_messages as restrictive for insert to authenticated
 with check (
     sender_id = auth.uid()
     and exists (
@@ -111,7 +165,7 @@ using (
     and report_type = 'found'
 );
 
-revoke all on table public.claim_messages from anon;
+revoke all on table public.claim_messages from public, anon, authenticated;
 grant select, insert on table public.claim_messages to authenticated;
 
 revoke all on function public.security_receive_item(uuid) from public;
