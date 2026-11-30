@@ -238,7 +238,7 @@ deleteAccountButton.addEventListener("click", async function () {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Account deletion failed.");
 
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: "local" });
         alert("Your FindIt account has been permanently deleted.");
         window.location.href = "index.html";
     } catch (error) {
