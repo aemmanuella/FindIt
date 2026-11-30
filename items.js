@@ -21,6 +21,7 @@ window.getFindItFoundItems = async function() {
             photo_url,
             status,
             security_received_at,
+            owner_deleted_at,
             created_at
         `)
         .eq("report_type", "found")
@@ -74,6 +75,7 @@ window.getFindItFoundItems = async function() {
             date: formattedDate,
             recoveryMethod: record.recovery_method,
             securityReceivedAt: record.security_received_at,
+            ownerDeletedAt: record.owner_deleted_at,
             photo: photo,
             photoPath: record.photo_url,
             status: record.status,
@@ -131,6 +133,9 @@ window.createFindItCard = function(item) {
     if (item.status === "recovered") {
         status.className = "status security";
         status.textContent = "Recovered";
+    } else if (item.ownerDeletedAt && !item.securityReceivedAt) {
+        status.className = "status security";
+        status.textContent = "Awaiting security transfer";
     } else if (item.recoveryMethod === "security" && item.securityReceivedAt) {
         status.className = "status security";
         status.textContent = "At security";
