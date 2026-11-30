@@ -33,6 +33,19 @@ using (report_type = 'lost' and user_id = auth.uid());
 
 grant delete on public.items to authenticated;
 
+-- Restrictive policies prevent any older permissive rule from allowing a
+-- user to delete a found listing or directly change item state.
+drop policy if exists "Restrict deletion to own lost reports" on public.items;
+create policy "Restrict deletion to own lost reports"
+on public.items as restrictive for delete to authenticated
+using (report_type = 'lost' and user_id = auth.uid());
+
+drop policy if exists "Block direct item updates" on public.items;
+create policy "Block direct item updates"
+on public.items as restrictive for update to authenticated
+using (false)
+with check (false);
+
 -- Roles are assigned manually by an administrator; public sign-up cannot assign roles.
 create table if not exists public.user_roles (
     user_id uuid primary key references auth.users(id) on delete cascade,
