@@ -128,7 +128,10 @@ window.createFindItCard = function(item) {
     // Recovery status
     const status = document.createElement("span");
 
-    if (item.recoveryMethod === "security" && item.securityReceivedAt) {
+    if (item.status === "recovered") {
+        status.className = "status security";
+        status.textContent = "Recovered";
+    } else if (item.recoveryMethod === "security" && item.securityReceivedAt) {
         status.className = "status security";
         status.textContent = "At security";
     } else if (item.recoveryMethod === "security") {
