@@ -145,6 +145,43 @@ using (
     )
 );
 
+-- Claim rows are private to the claimant, finder (while finder-held),
+-- authorised Security staff for received items, and administrators.
+drop policy if exists "Restrict claim visibility to participants" on public.claims;
+create policy "Restrict claim visibility to participants"
+on public.claims as restrictive for select to authenticated
+using (
+    claims.claimant_id = auth.uid()
+    or exists (
+        select 1 from public.items i
+        where i.id = claims.item_id
+          and i.report_type = 'found'
+          and i.user_id = auth.uid()
+          and i.recovery_method is distinct from 'security'
+    )
+    or (
+        public.has_findit_role('security')
+        and exists (
+            select 1 from public.items i
+            where i.id = claims.item_id
+              and i.report_type = 'found'
+              and i.recovery_method = 'security'
+              and i.security_received_at is not null
+        )
+    )
+    or (
+        public.has_findit_role('admin')
+        and exists (
+            select 1 from public.items i
+            where i.id = claims.item_id
+              and i.report_type = 'found'
+        )
+    )
+);
+
+revoke insert, update, delete on public.claims from authenticated;
+grant select on public.claims to authenticated;
+
 -- Restrict editing to the fields that belong to a user's own lost report.
 create or replace function public.update_own_lost_report(
     p_item_id uuid,
