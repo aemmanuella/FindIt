@@ -35,6 +35,40 @@ function showMessage(message) {
     itemDetailsContainer.innerHTML = `<p>${escapeHTML(message)}</p>`;
 }
 
+function showConfirmation(title, message, confirmLabel) {
+    return new Promise(resolve => {
+        const dialog = document.createElement("dialog");
+        dialog.className = "findit-confirm-dialog";
+
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const copy = document.createElement("p");
+        copy.textContent = message;
+
+        const form = document.createElement("form");
+        form.method = "dialog";
+        const cancel = document.createElement("button");
+        cancel.value = "cancel";
+        cancel.className = "secondary-action";
+        cancel.textContent = "Cancel";
+        const confirmButton = document.createElement("button");
+        confirmButton.value = "confirm";
+        confirmButton.className = "confirm-action";
+        confirmButton.textContent = confirmLabel || "Confirm";
+        form.append(cancel, confirmButton);
+        dialog.append(heading, copy, form);
+
+        dialog.addEventListener("close", () => {
+            const accepted = dialog.returnValue === "confirm";
+            dialog.remove();
+            resolve(accepted);
+        }, { once: true });
+
+        document.body.appendChild(dialog);
+        dialog.showModal();
+    });
+}
+
 async function loadClaimMessages(supabase, claim, user) {
     const messageList = document.getElementById("claim-message-list");
     if (!messageList) return;
@@ -381,7 +415,11 @@ async function loadItemDetails() {
 
         if (handoverButton) {
             handoverButton.addEventListener("click", async function () {
-                const confirmed = confirm("Has the item actually been handed over to its owner?");
+                const confirmed = await showConfirmation(
+                    "Confirm item handover",
+                    "Only continue if you have physically handed the item to the person claiming it.",
+                    "Confirm handover"
+                );
                 if (!confirmed) return;
 
                 handoverButton.disabled = true;
