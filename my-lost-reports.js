@@ -95,6 +95,9 @@ async function loadLostReports() {
 
     const foundItems = await window.getFindItFoundItems();
     pageMessage.textContent = reports.length + " private report(s).";
+    if (!window.findItMatchRefreshTimer) {
+        window.findItMatchRefreshTimer = setInterval(loadPageAgain, 60000);
+    }
     reports.forEach(report => {
         const card = makeElement("article", "feature-card");
         const heading = makeElement("div", "feature-card-heading");
