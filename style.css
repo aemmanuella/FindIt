@@ -2430,3 +2430,51 @@ footer {
         padding: 8px 2px;
     }
 }
+
+
+/* =====================================
+   SECURITY POST DIRECT INTAKE
+===================================== */
+
+.security-intake-card {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 28px;
+}
+
+.security-intake-card h2 {
+    margin: 4px 0 8px;
+}
+
+#security-intake-form {
+    margin-top: 12px;
+}
+
+#security-intake-form input,
+#security-intake-form textarea,
+#security-intake-form select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 13px;
+}
+
+#security-intake-form input[type="file"] {
+    padding: 9px;
+    background: var(--background);
+}
+
+#security-intake-form input:focus,
+#security-intake-form textarea:focus,
+#security-intake-form select:focus {
+    outline: 2px solid var(--soft-green);
+    border-color: var(--secondary);
+}
+
+#security-intake-message {
+    margin: 0;
+}
