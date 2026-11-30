@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Lost Reports - FindIt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">FindIt<span>.</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="browse.html">Browse items</a>
+                <a href="recovered.html">Recovered items</a>
+                <a href="index.html#how-it-works">How it works</a>
+                <a href="auth.html" id="auth-link">Sign In</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="index.html#report-options" class="nav-button">Report an item</a>
+            </div>
+        </div>
+    </header>
+    <main class="feature-page">
+        <div class="feature-heading">
+            <a href="index.html" class="back-link">← Back to home</a>
+            <span class="eyebrow">YOUR REPORTS</span>
+            <h1>My lost reports</h1>
+            <p>Only you can see these reports. FindIt checks them against found-item listings and suggests possible matches.</p>
+        </div>
+        <div id="lost-reports-message" class="feature-message">Loading your reports...</div>
+        <div id="lost-reports-list" class="feature-list"></div>
+    </main>
+    <footer><div class="footer-container"><a href="index.html" class="brand">FindIt<span>.</span></a><p>Helping campus communities find what matters.</p></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth-ui.js"></script>
+    <script src="items.js"></script>
+    <script src="my-lost-reports.js"></script>
+</body>
+</html>
