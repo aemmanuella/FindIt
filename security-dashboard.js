@@ -27,7 +27,7 @@ async function loadSecurityDashboard() {
     }
 
     const { data: items, error } = await supabase.from("items")
-        .select("id, name, description, location, date_found, recovery_method, status, security_received_at, owner_deleted_at, created_at")
+        .select("id, name, description, category, location, date_found, recovery_method, status, security_received_at, owner_deleted_at, created_at")
         .eq("report_type", "found")
         .neq("status", "recovered")
         .order("created_at", { ascending: false });
@@ -66,7 +66,7 @@ async function loadSecurityDashboard() {
         const editFields = [
             ["Item name", "name", item.name],
             ["Description", "description", item.description || ""],
-            ["Category", "category", ""],
+            ["Category", "category", item.category || ""],
             ["Location", "location", item.location]
         ];
         const editInputs = {};
@@ -100,7 +100,7 @@ async function loadSecurityDashboard() {
                 p_item_id: item.id,
                 p_name: editInputs.name.value.trim(),
                 p_description: editInputs.description.value.trim(),
-                p_category: editInputs.category.value.trim() || item.category || null,
+                p_category: editInputs.category.value.trim(),
                 p_location: editInputs.location.value.trim(),
                 p_date_found: dateInput.value || null
             });
