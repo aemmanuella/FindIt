@@ -1,4 +1,4 @@
-const supabase = window.findItSupabase;
+const findItClient = window.findItSupabase;
 const list = document.getElementById("security-items-list");
 const pageMessage = document.getElementById("security-page-message");
 const searchInput = document.getElementById("security-search");
@@ -18,14 +18,14 @@ function makeNode(tag, className, text) {
 }
 
 async function loadSecurityDashboard() {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
+    const { data: userData, error: userError } = await findItClient.auth.getUser();
     if (userError) throw userError;
     if (!userData.user) {
         pageMessage.textContent = "Sign in with an authorised Security Post account to continue.";
         return;
     }
 
-    const { data: role, error: roleError } = await supabase.from("user_roles")
+    const { data: role, error: roleError } = await findItClient.from("user_roles")
         .select("role").eq("user_id", userData.user.id).maybeSingle();
     if (roleError) throw roleError;
     if (!role || !["security", "admin"].includes(role.role)) {
@@ -33,7 +33,7 @@ async function loadSecurityDashboard() {
         return;
     }
 
-    const { data: items, error } = await supabase.from("items")
+    const { data: items, error } = await findItClient.from("items")
         .select("id, name, description, category, location, date_found, recovery_method, status, security_received_at, owner_deleted_at, created_at")
         .eq("report_type", "found")
         .neq("status", "recovered")
@@ -109,7 +109,7 @@ async function loadSecurityDashboard() {
             event.preventDefault();
             saveDetails.disabled = true;
             saveDetails.textContent = "Saving...";
-            const { error: updateError } = await supabase.rpc("update_security_found_item", {
+            const { error: updateError } = await findItClient.rpc("update_security_found_item", {
                 p_item_id: item.id,
                 p_name: editInputs.name.value.trim(),
                 p_description: editInputs.description.value.trim(),
@@ -139,7 +139,7 @@ async function loadSecurityDashboard() {
             receive.addEventListener("click", async () => {
                 if (!confirm("Has this item physically been handed to Security Post?")) return;
                 receive.disabled = true;
-                const { error: receiveError } = await supabase.rpc("security_receive_item", { p_item_id: item.id });
+                const { error: receiveError } = await findItClient.rpc("security_receive_item", { p_item_id: item.id });
                 if (receiveError) {
                     alert(receiveError.message);
                     receive.disabled = false;
@@ -149,7 +149,7 @@ async function loadSecurityDashboard() {
             });
             card.appendChild(receive);
         } else if (item.status === "claim-requested") {
-            const { data: claim, error: claimError } = await supabase.from("claims")
+            const { data: claim, error: claimError } = await findItClient.from("claims")
                 .select("id, claimant_id, status")
                 .eq("item_id", item.id).eq("status", "pending").maybeSingle();
             if (claimError) throw claimError;
@@ -161,7 +161,7 @@ async function loadSecurityDashboard() {
                 collect.addEventListener("click", async () => {
                     if (!confirm("Have you verified the claimant's identity and physically handed over the item?")) return;
                     collect.disabled = true;
-                    const { error: collectError } = await supabase.rpc("confirm_security_collection", { p_claim_id: claim.id });
+                    const { error: collectError } = await findItClient.rpc("confirm_security_collection", { p_claim_id: claim.id });
                     if (collectError) {
                         alert(collectError.message);
                         collect.disabled = false;
