@@ -135,10 +135,12 @@ async function loadItemDetails() {
 
         if (itemError) throw itemError;
 
-        const { data: userData, error: userError } = await supabase.auth.getUser();
-        if (userError) throw userError;
+        // A missing session is normal for public visitors.
+        // getSession() returns null when signed out, allowing guests to view item details.
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
 
-        const user = userData.user;
+        const user = sessionData.session?.user ?? null;
         let isSecurity = false;
         let isAdmin = false;
         let itemOwnerId = null;
